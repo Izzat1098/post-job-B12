@@ -1,0 +1,36 @@
+name: Submit to B12
+
+on:
+  workflow_dispatch:  # Manual trigger
+  # Or use push/pull_request triggers as needed:
+  # push:
+  #   branches: [main]
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+      
+      - name: Run submission script
+        env:
+          ACTION_RUN_LINK: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EMAIL: ${{ secrets.EMAIL }}
+          NAME: ${{ secrets.NAME }}
+          REPOSITORY_LINK: ${{ github.server_url }}/${{ github.repository }}
+          RESUME_LINK: ${{ secrets.RESUME_LINK }}
+          SIGNING_SECRET: ${{ secrets.SIGNING_SECRET }}
+          URL: ${{ secrets.URL }}
+        run: |
+          python submission.py
